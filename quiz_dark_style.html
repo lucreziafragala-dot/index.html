@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111111;
+    font-family: 'Montserrat', 'Arial Black', Arial, sans-serif;
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 48px 28px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #FF5C00;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #888888;
+    margin-bottom: 32px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  .counter {
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .counter span { color: #FF5C00; font-weight: 700; }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 5px;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    font-family: 'Montserrat', 'Arial Black', Arial, sans-serif;
+    color: #aaaaaa;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .opt-btn:hover {
+    background: #222222;
+    border-color: #FF5C00;
+    color: #ffffff;
+  }
+  .opt-btn.selected {
+    background: #1f1200;
+    border-color: #FF5C00;
+    color: #FF5C00;
+  }
+  .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: #444;
+    min-width: 20px;
+    text-align: center;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+  .opt-btn.selected .lbl { color: #FF5C00; }
+  .result-box {
+    margin-top: 32px;
+    padding: 22px 22px;
+    border-left: 3px solid #FF5C00;
+    background: #1a1a1a;
+    display: none;
+  }
+  .result-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #FF5C00;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .result-msg {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="label">Mini Quiz</div>
+<h1>Seleziona le affermazioni<br>vere per te oggi</h1>
+<p class="subtitle">Più risposte scegli, più capiremo di cosa hai bisogno.</p>
+<div class="counter">Selezionate: <span id="cnt">0</span> / 18</div>
+
+<div id="options"></div>
+
+<div class="result-box" id="result">
+  <div class="result-tag">Il tuo risultato</div>
+  <div class="result-msg" id="result-msg"></div>
+</div>
+
+<script>
+const opts = [
+  ["A","Faccio fatica ad attirare clienti in modo costante"],
+  ["B","I miei prezzi vengono spesso messi in discussione"],
+  ["C","Non riesco a distinguermi davvero con la concorrenza"],
+  ["D","Ricevo interesse sui social ma poche conversazioni reali"],
+  ["E","I clienti arrivano solo tramite passaparola"],
+  ["F","Quando propongo i miei servizi sento che qualcosa non mi convince"],
+  ["G","Non ho tempo o strategia per fare marketing in modo efficace"],
+  ["H","Non so esattamente chi è il mio cliente ideale"],
+  ["I","Fatico a comunicare chiaramente il valore dei miei servizi"],
+  ["J","Le persone non capiscono subito cosa offro"],
+  ["K","Le mie offerte non generano abbastanza interesse"],
+  ["L","Fatico a creare contenuti che attirino potenziali clienti"],
+  ["M","Non so quali canali usare per trovare clienti"],
+  ["N","Mi affido troppo all'improvvisazione per trovare clienti"],
+  ["O","Non riesco a creare fiducia con i potenziali clienti"],
+  ["P","Non ho un posizionamento chiaro nel mercato"],
+  ["Q","Ho pochi contatti interessati ai miei servizi"],
+  ["R","Non riesco a trasformare i contatti in clienti"
+];
+
+const container = document.getElementById('options');
+const cntEl = document.getElementById('cnt');
+const resultEl = document.getElementById('result');
+const resultMsgEl = document.getElementById('result-msg');
+const selected = new Set();
+
+opts.forEach(([lbl, text]) => {
+  const btn = document.createElement('button');
+  btn.className = 'opt-btn';
+  btn.innerHTML = '<span class="lbl">' + lbl + '</span><span>' + text + '</span>'; 
+  btn.addEventListener('click', () => {
+    if (selected.has(lbl)) { selected.delete(lbl); btn.classList.remove('selected'); }
+    else { selected.add(lbl); btn.classList.add('selected'); }
+    update();
+  });
+  container.appendChild(btn);
+});
+
+function update() {
+  const n = selected.size;
+  cntEl.textContent = n;
+  if (n === 0) { resultEl.style.display = 'none'; return; }
+  let msg;
+  if (n <= 3) msg = "Se vuoi ti mando una guida gratuita sulle problematiche da affrontare";
+  else if (n <= 9) msg = "Ti serve un consulente che ti aiuti a capire come sbloccare questi problemi";
+  else msg = "Se vuoi una mano per affrontare queste problematiche, prenota una call";
+  resultMsgEl.textContent = msg;
+  resultEl.style.display = 'block';
+}
+</script>
+</body>
+</html>
